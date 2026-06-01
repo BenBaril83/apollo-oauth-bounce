@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Returning to Apollo…</title>
+<style>
+  :root { color-scheme: light dark; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: -apple-system-body, system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; line-height: 1.5;
+  }
+  .card { max-width: 22rem; }
+  h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  p { margin: .5rem 0; opacity: .8; }
+  a.btn {
+    display: inline-block; margin-top: 1rem; padding: .75rem 1.25rem;
+    border-radius: 12px; text-decoration: none; font-weight: 600;
+    background: #1e6fff; color: #fff;
+  }
+  code { font-size: .85em; opacity: .7; word-break: break-all; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Returning to Apollo…</h1>
+    <p>If Apollo doesn't open automatically, tap the button below.</p>
+    <a id="return" class="btn" href="#">Open Apollo</a>
+    <p id="err" hidden></p>
+  </div>
+
+<script>
+(function () {
+  // The custom scheme you registered in the IPA (Info.plist CFBundleURLTypes).
+  // Must match the scheme you used with patch.sh --url-schemes
+  // e.g. patch.sh Apollo.ipa --url-schemes custom  ->  "custom"
+  var SCHEME = "custom";
+  var PATH   = "reddit-oauth"; // gives custom://reddit-oauth
+
+  // Forward Reddit's ENTIRE query string untouched so `code` AND `state`
+  // both survive. Reddit can return either ?code=...&state=... on success
+  // or ?error=...&state=... on denial — we pass both through verbatim.
+  var search = window.location.search || "";
+
+  // Basic sanity: don't bounce if there's nothing to forward.
+  var target = SCHEME + "://" + PATH + search;
+
+  var btn = document.getElementById("return");
+  btn.setAttribute("href", target);
+
+  if (!search) {
+    var err = document.getElementById("err");
+    err.hidden = false;
+    err.innerHTML = "No OAuth parameters were received in the URL. " +
+      "This page should only be opened as a Reddit OAuth redirect target.";
+    return;
+  }
+
+  // Try to bounce automatically. location.replace avoids leaving this
+  // page in the browser history.
+  try {
+    window.location.replace(target);
+  } catch (e) {
+    // Fall through to the manual button.
+  }
+})();
+</script>
+</body>
+</html>
